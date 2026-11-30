@@ -72,8 +72,11 @@ const CONFIG = {
     dir: "music",
     repo: "DENDORoff/DENDORoff.github.io",
     volume: 80,
+    // Манифест архива релизов YouTube: 8 последних релизов, до 24 файлов.
+    // Обновляется GitHub Action, версии (slowed / speed up) собраны кнопками.
+    manifest: "music/releases.json",
     // Ручной плейлист (строки "music/track.mp3" или {file,title,artist}).
-    // Пусто → плеер сам сканирует папку music/ через GitHub API.
+    // Пусто → плеер берёт манифест и сканирует папку music/ через GitHub API.
     tracks: [],
   },
 

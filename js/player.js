@@ -10,6 +10,7 @@
   const cfg = (typeof CONFIG !== "undefined" && CONFIG.music) || {};
   const DIR = cfg.dir || "music";
   const REPO = cfg.repo || "DENDORoff/DENDORoff.github.io";
+  const MANIFEST = cfg.manifest || DIR + "/releases.json";
   const AUDIO_RE = /\.(mp3|ogg|oga|wav|m4a|aac|flac)$/i;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -232,6 +233,52 @@
      ============================================================ */
   let apiFailed = false;
 
+  // Релизы из манифеста идут первыми; версии собираются кнопками внутри релиза.
+  function groupReleases(rows) {
+    const groups = new Map();
+    const out = [];
+    rows.forEach((t) => {
+      const key = ((t.artist || "") + "|" + (t.release || t.title || "")).toLowerCase();
+      if (t.version === "original" || !groups.has(key)) {
+        const main = Object.assign({}, t, { version: "original", versions: [] });
+        main.base = {
+          src: main.src, title: main.title, coverUrl: main.coverUrl,
+          version: "original", videoUrl: main.videoUrl,
+        };
+        groups.set(key, main);
+        out.push(main);
+      } else {
+        groups.get(key).versions.push(t);
+      }
+    });
+    return out;
+  }
+
+  async function manifestTracks() {
+    try {
+      const m = await getJSON(encodePath(MANIFEST) + "?t=" + Date.now(), 9000);
+      if (!m || !Array.isArray(m.tracks)) return [];
+      return m.tracks
+        .filter((t) => t && t.file)
+        .map((t) => {
+          const name = String(t.file).split("/").pop();
+          return {
+            src: encodePath(t.file), name: name, size: 0,
+            title: t.title || name, artist: t.artist || ARTIST_FALLBACK,
+            album: t.release || t.album || "", release: t.release || t.title || name,
+            version: t.version || "original",
+            videoUrl: t.videoUrl || "", coverUrl: t.coverUrl || "",
+            videoId: t.id || "", addedAt: t.addedAt || "",
+            hydrated: true,
+          };
+        });
+    } catch (e) {
+      return [];
+    }
+  }
+
+  const ARTIST_FALLBACK = "DENDOR";
+
   async function discover() {
     if (cfg.tracks && cfg.tracks.length) {
       return cfg.tracks.map((t) => {
@@ -245,28 +292,37 @@
         };
       });
     }
+
+    const releases = groupReleases(await manifestTracks());
+    const known = new Set();
+    releases.forEach((t) => {
+      known.add(t.name);
+      (t.versions || []).forEach((v) => known.add(v.name));
+    });
+    const manual = [];
     try {
       const items = await getJSON(
         "https://api.github.com/repos/" + REPO + "/contents/" + encodeURIComponent(DIR), 9000
       );
-      if (!Array.isArray(items)) return [];
-      return items
-        .filter((f) => f.type === "file" && AUDIO_RE.test(f.name))
-        .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }))
-        .map((f) => {
-          const name = f.name;
-          const fb = fromName(name);
-          const c = loadMeta(DIR + "/" + name, f.size);
-          return {
-            src: encodePath(DIR + "/" + name), name: name, size: f.size,
-            title: c ? c.title : fb.title, artist: c ? c.artist : fb.artist,
-            album: c ? c.album : "", hydrated: !!c,
-          };
-        });
+      if (Array.isArray(items)) {
+        items
+          .filter((f) => f.type === "file" && AUDIO_RE.test(f.name) && !known.has(f.name))
+          .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }))
+          .forEach((f) => {
+            const name = f.name;
+            const fb = fromName(name);
+            const c = loadMeta(DIR + "/" + name, f.size);
+            manual.push({
+              src: encodePath(DIR + "/" + name), name: name, size: f.size,
+              title: c ? c.title : fb.title, artist: c ? c.artist : fb.artist,
+              album: c ? c.album : "", hydrated: !!c,
+            });
+          });
+      }
     } catch (e) {
       apiFailed = true;
-      return [];
     }
+    return releases.concat(manual);
   }
 
   /* ============================================================
@@ -279,7 +335,7 @@
     const ui = {
       led: $("#pl-led"), state: $("#pl-state"),
       art: $("#pl-art"), ph: $("#pl-ph"), num: $("#pl-num"),
-      title: $("#pl-title"), artist: $("#pl-artist"),
+      title: $("#pl-title"), artist: $("#pl-artist"), versions: $("#pl-versions"),
       seek: $("#pl-seek"), fill: $("#pl-fill"), knob: $("#pl-knob"),
       cur: $("#pl-cur"), dur: $("#pl-dur"),
       prev: $("#pl-prev"), play: $("#pl-play"), next: $("#pl-next"),
@@ -297,6 +353,7 @@
     let cur = -1;
     let scrubbing = false;
     let seekPct = 0;
+    let pendingPct = null;
 
     /* --- volume --- */
     const savedVol = parseInt(lsGet("bio:vol"), 10);
@@ -330,6 +387,18 @@
       if (ui.art) {
         if (t.coverUrl) { ui.art.src = t.coverUrl; ui.art.hidden = false; if (ui.ph) ui.ph.hidden = true; }
         else { ui.art.hidden = true; if (ui.ph) ui.ph.hidden = false; }
+      }
+      if (ui.versions) {
+        const rows = [];
+        if (t.versions && t.versions.length) {
+          rows.push({ key: "original", label: t.version === "original" ? "оригинал" : "↩ оригинал" });
+          t.versions.forEach((v) => rows.push({ key: v.version, label: v.version }));
+        }
+        ui.versions.hidden = !rows.length;
+        ui.versions.innerHTML = rows.map((v) => {
+          const on = v.key === t.version;
+          return `<button class="pl-ver${on ? " on" : ""}" type="button" data-v="${esc(v.key)}" aria-pressed="${on}">${esc(v.label)}</button>`;
+        }).join("");
       }
       $$(".pl-item", ui.list).forEach((n, i) => n.classList.toggle("on", i === cur));
       if (ui.miniTitle) {
@@ -428,6 +497,26 @@
       load(cur - 1, true);
     }
 
+    // Переключение версии внутри релиза: оригинал → slowed / speed up и обратно.
+    function setVersion(key) {
+      const t = tracks[cur];
+      if (!t || !t.versions) return;
+      const target = key === "original"
+        ? t.base
+        : t.versions.find((v) => v.version === key);
+      if (!target || target.src === t.src) return;
+      const wasPlaying = window.MUSIC.playing;
+      pendingPct = isFinite(audio.duration) && audio.duration > 0
+        ? audio.currentTime / audio.duration
+        : 0;
+      t.src = target.src;
+      t.title = target.title;
+      t.coverUrl = target.coverUrl || "";
+      t.version = key;
+      t.videoUrl = target.videoUrl || "";
+      load(cur, wasPlaying);
+    }
+
     /* --- audio events --- */
     audio.addEventListener("play", () => {
       window.MUSIC.playing = true;
@@ -450,6 +539,10 @@
 
     audio.addEventListener("loadedmetadata", () => {
       if (ui.dur) ui.dur.textContent = fmtTime(audio.duration);
+      if (pendingPct != null && isFinite(audio.duration) && audio.duration > 0) {
+        try { audio.currentTime = audio.duration * pendingPct; } catch (e) { /* noop */ }
+        pendingPct = null;
+      }
       setState(audio.paused ? "led-blink" : "led-on", audio.paused ? "нажми ▶" : "играет");
     });
 
@@ -467,6 +560,7 @@
     });
 
     audio.addEventListener("error", () => {
+      pendingPct = null;
       if (!audio.src) return;
       setState("led-off", "трек не загрузился — выбери другой");
     });
@@ -550,6 +644,14 @@
       };
       ui.seek.addEventListener("pointerup", commit);
       ui.seek.addEventListener("pointercancel", commit);
+    }
+
+    /* --- version buttons --- */
+    if (ui.versions) {
+      ui.versions.addEventListener("click", (ev) => {
+        const b = ev.target.closest(".pl-ver");
+        if (b) setVersion(b.dataset.v);
+      });
     }
 
     /* --- playlist clicks --- */
@@ -709,6 +811,7 @@
         ui.artist.classList.remove("skel");
       }
       if (ui.count) ui.count.textContent = "0 трек.";
+      if (ui.versions) { ui.versions.hidden = true; ui.versions.innerHTML = ""; }
       setState(apiFailed ? "" : "led-off", apiFailed ? "н/д (api)" : "0 треков");
       [ui.play, ui.next, ui.prev].forEach((b) => { if (b) b.disabled = true; });
       if (ui.ph) ui.ph.textContent = "∅";

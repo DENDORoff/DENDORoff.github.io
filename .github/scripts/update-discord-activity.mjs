@@ -27,6 +27,7 @@ const member = (widget.members || []).find(
   (m) => String(m.username || "").toLowerCase() === memberName.toLowerCase()
 );
 const game = String((member && member.game && member.game.name) || "").trim();
+const before = JSON.stringify(data.items);
 
 if (game) {
   const now = Date.now();
@@ -44,7 +45,10 @@ if (game) {
   }
 }
 
-data.updatedAt = new Date().toISOString();
+// updatedAt меняется только когда изменилась история — иначе нет лишних коммитов
+if (JSON.stringify(data.items) !== before) {
+  data.updatedAt = new Date().toISOString();
+}
 const next = JSON.stringify(data, null, 2) + "\n";
 const current = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
 if (next !== current) {

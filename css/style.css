@@ -851,6 +851,42 @@ body.fx-eq .hero-sub { text-shadow: 0 0 calc(8px + 18px * var(--pulse)) rgba(57,
   text-overflow: ellipsis;
 }
 
+/* версии релиза: оригинал / slowed / speed up */
+.pl-versions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.pl-ver {
+  min-height: 26px;
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(0, 229, 255, 0.04);
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: color 0.18s, border-color 0.18s, background 0.18s, box-shadow 0.18s;
+}
+
+.pl-ver:hover {
+  color: var(--green);
+  border-color: var(--line-hot);
+  background: rgba(57, 255, 136, 0.08);
+}
+
+.pl-ver:focus-visible { outline: 1px solid var(--line-hot); }
+
+.pl-ver.on {
+  color: #eafff3;
+  border-color: rgba(57, 255, 136, 0.55);
+  background: rgba(57, 255, 136, 0.14);
+  box-shadow: 0 0 10px rgba(57, 255, 136, 0.2);
+}
+
 .pl-progress {
   position: relative;
   height: 12px;
