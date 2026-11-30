@@ -13,7 +13,7 @@
   const AUDIO_RE = /\.(mp3|ogg|oga|wav|m4a|aac|flac)$/i;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  window.MUSIC = window.MUSIC || { pulse: 0, playing: false, bars: [0, 0, 0, 0, 0] };
+  window.MUSIC = window.MUSIC || { pulse: 0, playing: false, bars: [0, 0, 0, 0, 0], freq: null };
 
   const esc = (s) =>
     String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({
@@ -588,6 +588,7 @@
         viz.actx = actx;
         viz.an = an;
         viz.freq = new Uint8Array(an.frequencyBinCount);
+        window.MUSIC.freq = viz.freq;
       } catch (e) { viz.actx = null; }
     }
 

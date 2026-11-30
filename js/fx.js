@@ -131,38 +131,61 @@
   document.addEventListener("click", clickSound, true);
   document.addEventListener("contextmenu", clickSound, true);
 
-  /* ---------- эквалайзер в шапке: редкие вертикальные точки ---------- */
-  const eqSmooth = [0, 0, 0, 0];
-  function updateEq() {
-    const eq = document.getElementById("top-eq");
-    if (!eq) return;
-    const playing = !!(window.MUSIC && window.MUSIC.playing);
-    if (playing) {
-      eq.removeAttribute("hidden");
-      document.body.classList.add("fx-eq");
-      const b = window.MUSIC.bars || [0, 0, 0, 0, 0];
-      // пять полос плеера мягко складываются в четыре спокойные точки
-      const targets = [
-        b[0] * 0.75 + b[1] * 0.25,
-        b[1] * 0.5 + b[2] * 0.5,
-        b[2] * 0.5 + b[3] * 0.5,
-        b[3] * 0.25 + b[4] * 0.75,
-      ];
-      const bars = eq.querySelectorAll(".eq-bar");
-      bars.forEach((bar, i) => {
-        const target = Math.max(0.12, Math.min(1, targets[i] || 0));
-        eqSmooth[i] += (target - eqSmooth[i]) * 0.24;
-        const h = eqSmooth[i];
-        bar.style.transform = `scaleY(${h.toFixed(3)})`;
-        bar.style.opacity = String((0.3 + 0.4 * h).toFixed(3));
-      });
-    } else {
-      eq.setAttribute("hidden", "");
+  /* ---------- эквалайзер в шапке: спектр плеера на всю ширину ---------- */
+  const eqCanvas = document.getElementById("top-eq");
+  const eqCtx = eqCanvas && eqCanvas.getContext ? eqCanvas.getContext("2d") : null;
+  const eqSmooth = new Float32Array(128);
+
+  function drawTopEq() {
+    const eq = eqCanvas;
+    if (!eq || !eqCtx) return;
+    const playing = !!(window.MUSIC && window.MUSIC.playing) && opts.music;
+    if (!playing) {
+      if (!eq.hidden) eq.setAttribute("hidden", "");
       document.body.classList.remove("fx-eq");
-      eqSmooth.forEach((_, i) => { eqSmooth[i] *= 0.92; });
+      return;
+    }
+    if (eq.hidden) eq.removeAttribute("hidden");
+    document.body.classList.add("fx-eq");
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = eq.clientWidth || window.innerWidth;
+    const h = eq.clientHeight || 26;
+    const pw = Math.round(w * dpr);
+    const ph = Math.round(h * dpr);
+    if (eq.width !== pw || eq.height !== ph) {
+      eq.width = pw;
+      eq.height = ph;
+    }
+    eqCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    eqCtx.clearRect(0, 0, w, h);
+
+    const freq = window.MUSIC.freq;
+    const bins = Math.max(24, Math.min(96, Math.floor(w / 10)));
+    const gap = w < 600 ? 1 : 2;
+    const bw = Math.max(1, (w - gap * (bins - 1)) / bins);
+    const grad = eqCtx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, "rgba(0,229,255,0.55)");
+    grad.addColorStop(1, "rgba(57,255,136,0.3)");
+    eqCtx.fillStyle = grad;
+
+    for (let i = 0; i < bins; i++) {
+      let v;
+      if (freq && freq.length) {
+        // как в виджете: первые ~128 спектральных бинов растянуты на всю шапку
+        const idx = Math.min(freq.length - 1, Math.floor((i / bins) * Math.min(freq.length, 128)));
+        v = freq[idx] / 255;
+      } else {
+        const b = window.MUSIC.bars || [0, 0, 0, 0, 0];
+        v = b[Math.floor((i / bins) * b.length)] || 0;
+      }
+      eqSmooth[i] += (v - eqSmooth[i]) * 0.38;
+      const bh = Math.max(1, Math.pow(eqSmooth[i], 0.85) * (h - 3));
+      eqCtx.fillRect(i * (bw + gap), h - bh, bw, bh);
     }
   }
-  setInterval(updateEq, 50);
+  drawTopEq();
+  setInterval(drawTopEq, 33);
 
   /* ---------- compact cards: expand in viewport ---------- */
 
