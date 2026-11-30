@@ -96,27 +96,31 @@ async function fetchHtml(url) {
 }
 
 const CLIENTS = ["web_safari", "tv", "android_vr", "web"];
+const cookieFile = process.env.YOUTUBE_COOKIES_FILE &&
+  fs.existsSync(process.env.YOUTUBE_COOKIES_FILE)
+  ? process.env.YOUTUBE_COOKIES_FILE
+  : null;
 
 async function download(videoId, file) {
   const url = `https://www.youtube.com/watch?v=${videoId}`;
   const template = file.replace(/\.mp3$/i, "") + ".%(ext)s";
+  // С куки достаточно стандартного клиента; без них пробуем запасные.
+  const attempts = cookieFile ? [null] : [null, ...CLIENTS];
   let lastError = null;
-  for (const client of CLIENTS) {
+  for (const client of attempts) {
+    const args = [
+      "-m", "yt_dlp",
+      "--no-playlist", "--no-warnings",
+      "--socket-timeout", "20", "--retries", "1",
+      "-f", "bestaudio/best",
+      "-x", "--audio-format", "mp3", "--audio-quality", "160K",
+      "-o", template,
+    ];
+    if (cookieFile) args.push("--cookies", cookieFile);
+    else if (client) args.push("--extractor-args", `youtube:player_client=${client}`);
+    args.push(url);
     try {
-      await execFileAsync(
-        "python",
-        [
-          "-m", "yt_dlp",
-          "--extractor-args", `youtube:player_client=${client}`,
-          "--no-playlist", "--no-warnings",
-          "--socket-timeout", "20", "--retries", "1",
-          "-f", "bestaudio/best",
-          "-x", "--audio-format", "mp3", "--audio-quality", "160K",
-          "-o", template,
-          url,
-        ],
-        { timeout: 300000, maxBuffer: 8 * 1024 * 1024 }
-      );
+      await execFileAsync("python", args, { timeout: 300000, maxBuffer: 8 * 1024 * 1024 });
       if (fs.existsSync(file) && fs.statSync(file).size >= 10000) return;
       lastError = new Error("no usable output");
     } catch (e) {
