@@ -1,6 +1,161 @@
 {
-  "updatedAt": "2026-11-30T12:18:26.265Z",
+  "updatedAt": "2026-11-30T12:21:29.350Z",
   "source": "https://www.youtube.com/@deworld_ru/releases",
-  "releases": 0,
-  "tracks": []
+  "releases": 8,
+  "tracks": [
+    {
+      "id": "TA_An53doRk",
+      "file": "music/no lottery - DENDOR.mp3",
+      "title": "no lottery",
+      "artist": "DENDOR",
+      "release": "no lottery",
+      "version": "original",
+      "videoUrl": "https://www.youtube.com/watch?v=TA_An53doRk",
+      "coverUrl": "https://i.ytimg.com/vi/TA_An53doRk/hqdefault.jpg",
+      "addedAt": "2026-11-30T12:21:22.055Z"
+    },
+    {
+      "id": "644rftUaX7k",
+      "file": "music/VERRUCKT - DENDOR.mp3",
+      "title": "VERRUCKT",
+      "artist": "DENDOR",
+      "release": "VERRUCKT",
+      "version": "original",
+      "videoUrl": "https://www.youtube.com/watch?v=644rftUaX7k",
+      "coverUrl": "https://i.ytimg.com/vi/644rftUaX7k/hqdefault.jpg",
+      "addedAt": "2026-11-30T12:21:22.055Z"
+    },
+    {
+      "id": "BS3FGriaXl0",
+      "file": "music/VERRUCKT (Speed Up) - DENDOR.mp3",
+      "title": "VERRUCKT (Speed Up)",
+      "artist": "DENDOR",
+      "release": "VERRUCKT",
+      "version": "speed up",
+      "videoUrl": "https://www.youtube.com/watch?v=BS3FGriaXl0",
+      "coverUrl": "https://i.ytimg.com/vi/BS3FGriaXl0/hqdefault.jpg",
+      "addedAt": "2026-11-30T12:21:22.055Z"
+    },
+    {
+      "id": "BCht9i57-AE",
+      "file": "music/VERRUCKT (Slowed) - DENDOR.mp3",
+      "title": "VERRUCKT (Slowed)",
+      "artist": "DENDOR",
+      "release": "VERRUCKT",
+      "version": "slowed",
+      "videoUrl": "https://www.youtube.com/watch?v=BCht9i57-AE",
+      "coverUrl": "https://i.ytimg.com/vi/BCht9i57-AE/hqdefault.jpg",
+      "addedAt": "2026-11-30T12:21:22.055Z"
+    },
+    {
+      "id": "LQ7dJ9MuWYM",
+      "file": "music/VERRUCKT (Super Slowed) - DENDOR.mp3",
+      "title": "VERRUCKT (Super Slowed)",
+      "artist": "DENDOR",
+      "release": "VERRUCKT",
+      "version": "super slowed",
+      "videoUrl": "https://www.youtube.com/watch?v=LQ7dJ9MuWYM",
+      "coverUrl": "https://i.ytimg.com/vi/LQ7dJ9MuWYM/hqdefault.jpg",
+      "addedAt": "2026-11-30T12:21:22.055Z"
+    },
+    {
+      "id": "bsBCX8mofc8",
+      "file": "music/archangel - DENDOR.mp3",
+      "title": "archangel",
+      "artist": "DENDOR",
+      "release": "archangel",
+      "version": "original",
+      "videoUrl": "https://www.youtube.com/watch?v=bsBCX8mofc8",
+      "coverUrl": "https://i.ytimg.com/vi/bsBCX8mofc8/hqdefault.jpg",
+      "addedAt": "2026-11-30T12:21:22.055Z"
+    },
+    {
+      "id": "jE93fHzsC1k",
+      "file": "music/archangel (Slowed) - DENDOR.mp3",
+      "title": "archangel (Slowed)",
+      "artist": "DENDOR",
+      "release": "archangel",
+      "version": "slowed",
+      "videoUrl": "https://www.youtube.com/watch?v=jE93fHzsC1k",
+      "coverUrl": "https://i.ytimg.com/vi/jE93fHzsC1k/hqdefault.jpg",
+      "addedAt": "2026-11-30T12:21:22.055Z"
+    },
+    {
+      "id": "sCDW8gFjd4E",
+      "file": "music/archangel (Super Slowed) - DENDOR.mp3",
+      "title": "archangel (Super Slowed)",
+      "artist": "DENDOR",
+      "release": "archangel",
+      "version": "super slowed",
+      "videoUrl": "https://www.youtube.com/watch?v=sCDW8gFjd4E",
+      "coverUrl": "https://i.ytimg.com/vi/sCDW8gFjd4E/hqdefault.jpg",
+      "addedAt": "2026-11-30T12:21:22.055Z"
+    },
+    {
+      "id": "cdECAPYEbIU",
+      "file": "music/archangel (Speed Up) - DENDOR.mp3",
+      "title": "archangel (Speed Up)",
+      "artist": "DENDOR",
+      "release": "archangel",
+      "version": "speed up",
+      "videoUrl": "https://www.youtube.com/watch?v=cdECAPYEbIU",
+      "coverUrl": "https://i.ytimg.com/vi/cdECAPYEbIU/hqdefault.jpg",
+      "addedAt": "2026-11-30T12:21:22.055Z"
+    },
+    {
+      "id": "cUhw2CMMbAE",
+      "file": "music/Run Up - DENDOR.mp3",
+      "title": "Run Up",
+      "artist": "DENDOR",
+      "release": "Run Up",
+      "version": "original",
+      "videoUrl": "https://www.youtube.com/watch?v=cUhw2CMMbAE",
+      "coverUrl": "https://i.ytimg.com/vi/cUhw2CMMbAE/hqdefault.jpg",
+      "addedAt": "2026-11-30T12:21:22.055Z"
+    },
+    {
+      "id": "k66bvfL_Fqg",
+      "file": "music/Sundown to Sunup - DENDOR.mp3",
+      "title": "Sundown to Sunup",
+      "artist": "DENDOR",
+      "release": "Sundown to Sunup",
+      "version": "original",
+      "videoUrl": "https://www.youtube.com/watch?v=k66bvfL_Fqg",
+      "coverUrl": "https://i.ytimg.com/vi/k66bvfL_Fqg/hqdefault.jpg",
+      "addedAt": "2026-11-30T12:21:22.055Z"
+    },
+    {
+      "id": "1fgbIMkzjEA",
+      "file": "music/WE PLAYIN' - DENDOR.mp3",
+      "title": "WE PLAYIN'",
+      "artist": "DENDOR",
+      "release": "WE PLAYIN'",
+      "version": "original",
+      "videoUrl": "https://www.youtube.com/watch?v=1fgbIMkzjEA",
+      "coverUrl": "https://i.ytimg.com/vi/1fgbIMkzjEA/hqdefault.jpg",
+      "addedAt": "2026-11-30T12:21:22.055Z"
+    },
+    {
+      "id": "AuIakAwIKso",
+      "file": "music/End Up in the Past - DENDOR.mp3",
+      "title": "End Up in the Past",
+      "artist": "DENDOR",
+      "release": "End Up in the Past",
+      "version": "original",
+      "videoUrl": "https://www.youtube.com/watch?v=AuIakAwIKso",
+      "coverUrl": "https://i.ytimg.com/vi/AuIakAwIKso/hqdefault.jpg",
+      "addedAt": "2026-11-30T12:21:22.055Z"
+    },
+    {
+      "id": "lbGau-r5H9g",
+      "file": "music/Fly like a plane - DENDOR.mp3",
+      "title": "Fly like a plane",
+      "artist": "DENDOR",
+      "release": "Fly like a plane",
+      "version": "original",
+      "videoUrl": "https://www.youtube.com/watch?v=lbGau-r5H9g",
+      "coverUrl": "https://i.ytimg.com/vi/lbGau-r5H9g/hqdefault.jpg",
+      "addedAt": "2026-11-30T12:21:22.055Z"
+    }
+  ]
 }

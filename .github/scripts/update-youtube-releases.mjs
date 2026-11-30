@@ -273,11 +273,19 @@ for (const file of previousFiles) {
   }
 }
 
+const signature = (rows) => JSON.stringify(rows.map((t) => [t.id, t.file, t.title, t.version]));
+const changed = signature(tracks) !== signature(previous.tracks);
 const manifest = {
-  updatedAt: new Date().toISOString(),
+  updatedAt: changed ? new Date().toISOString() : (previous.updatedAt || new Date().toISOString()),
   source: RELEASES_URL,
   releases: new Set(tracks.map((t) => t.release)).size,
   tracks,
 };
-fs.writeFileSync(MANIFEST, JSON.stringify(manifest, null, 2) + "\n");
-console.log(`Manifest: ${tracks.length} audio files across ${manifest.releases} releases`);
+const next = JSON.stringify(manifest, null, 2) + "\n";
+const current = fs.existsSync(MANIFEST) ? fs.readFileSync(MANIFEST, "utf8") : "";
+if (next !== current) {
+  fs.writeFileSync(MANIFEST, next);
+  console.log(`Manifest: ${tracks.length} audio files across ${manifest.releases} releases`);
+} else {
+  console.log(`No release changes (${tracks.length} files kept)`);
+}
