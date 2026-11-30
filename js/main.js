@@ -695,12 +695,29 @@
     const widgetName = CONFIG.discord.widgetName || CONFIG.discord.tag;
     const bio = renderEmoji(CONFIG.discord.bio || CONFIG.profile.bio);
     const HISTORY_KEY = "bio:discord:games";
+    const historyUrl = CONFIG.discord.historyUrl || "assets/discord-activity.json";
+    const sharedPromise = getJSON(`${historyUrl}?t=${Date.now()}`, { timeout: 6000 })
+      .then((j) => (Array.isArray(j && j.items) ? j.items : []))
+      .catch(() => []);
 
     function loadHistory() {
       try {
         const h = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
         return Array.isArray(h) ? h : [];
       } catch (e) { return []; }
+    }
+
+    function mergeHistory(shared, local) {
+      const seen = new Set();
+      const out = [];
+      [...shared, ...local].forEach((x) => {
+        if (!x || !x.name || !Number.isFinite(Number(x.ts))) return;
+        const name = String(x.name).trim();
+        if (!name || seen.has(name)) return;
+        seen.add(name);
+        out.push({ ts: Number(x.ts), name });
+      });
+      return out.sort((a, b) => b.ts - a.ts).slice(0, 5);
     }
 
     // в истории только игры — статусы и био сюда не попадают
@@ -732,12 +749,13 @@
       return d.toLocaleDateString("ru-RU", { day: "numeric", month: "short" }) + " " + time;
     }
 
-    function paint(label, ledCls, activityHtml, gameName) {
+    async function paint(label, ledCls, activityHtml, gameName) {
       if (stateEl) stateEl.textContent = label;
       if (led) led.className = "led " + ledCls;
       if (act) act.innerHTML = activityHtml || bio;
       if (!detail) return;
-      const h = appendGame(gameName);
+      appendGame(gameName);
+      const h = mergeHistory(await sharedPromise, loadHistory());
       const items = h.length
         ? h.map((x) =>
             `<span class="dsc-log-item"><time>${esc(logTime(x.ts))}</time>${esc(x.name)}</span>`
@@ -746,7 +764,7 @@
       detail.innerHTML =
         `<div class="dsc-detail-row"><span class="dsc-k">сейчас</span><span class="dsc-v">${gameName ? esc(gameName) : "не в игре"}</span></div>` +
         `<div class="dsc-detail-row"><span class="dsc-k">играл</span><span class="dsc-v dsc-log">${items}</span></div>` +
-        `<div class="dsc-note">замечено на этом устройстве</div>`;
+        `<div class="dsc-note">последние игры · обновляется автоматически</div>`;
     }
 
     /* 1) Lanyard — живые данные: аним. аватар, рамка, текущая игра */
@@ -782,7 +800,7 @@
       } else if (spotify) {
         html = `♪ ${esc((spotify.artist_name || spotify.artist) + " — " + spotify.track)}`;
       }
-      paint(label, ledCls, html || bio, gameName);
+      await paint(label, ledCls, html || bio, gameName);
       return;
     } catch (e) { /* нет Lanyard → widget ниже */ }
 
@@ -795,13 +813,13 @@
       const [label, ledCls] = map[(m && m.status) || "offline"] || ["н/д", ""];
       if (m && m.avatar_url && ava) { ava.src = m.avatar_url; ava.hidden = false; }
       const gameName = (m && m.game && m.game.name) || "";
-      paint(
+      await paint(
         label, ledCls,
         gameName ? `<span class="dim">в игре</span> · ${esc(gameName)}` : bio,
         gameName
       );
     } catch (e2) {
-      paint("н/д", "", bio, "");
+      await paint("н/д", "", bio, "");
     }
   }
 

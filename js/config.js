@@ -31,6 +31,8 @@ const CONFIG = {
     iconFallback: "assets/deworld-mc-icon.png",
     // Имя в guild widget.json (для поиска твоего аватара/статуса)
     widgetName: "DENDOR",
+    // Публичный лог игр, обновляется GitHub Actions без токена Discord
+    historyUrl: "assets/discord-activity.json",
     // Описание профиля Discord (если активного статуса нет).
     // Поддерживает <a:name:id> / <:name:id> — нарисуются как эмодзи.
     // Пусто → берётся profile.bio.
