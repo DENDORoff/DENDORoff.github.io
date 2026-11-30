@@ -220,7 +220,8 @@ for (const c of candidates) {
     try {
       await download(c.id, file);
     } catch (e) {
-      console.warn(`  failed: ${e.message.split("\n")[0]}`);
+      const detail = String(e.stderr || e.message || "").trim().split("\n").filter(Boolean);
+      console.warn(`  failed: ${detail.slice(-4).join(" | ")}`);
       continue;
     }
   } else {
@@ -238,6 +239,12 @@ for (const c of candidates) {
     coverUrl: `https://i.ytimg.com/vi/${c.id}/hqdefault.jpg`,
     addedAt: known ? known.addedAt || now : now,
   });
+}
+
+// Ничего не скачалось, а старый архив был — не стираем рабочий плейлист.
+if (!tracks.length && previous.tracks.length) {
+  console.warn("All downloads failed — keeping the previous manifest");
+  process.exit(0);
 }
 
 /* ---------- 4. drop files no longer in the manifest ---------- */
