@@ -95,25 +95,35 @@ async function fetchHtml(url) {
   return res.text();
 }
 
+const CLIENTS = ["web_safari", "tv", "android_vr", "web"];
+
 async function download(videoId, file) {
   const url = `https://www.youtube.com/watch?v=${videoId}`;
   const template = file.replace(/\.mp3$/i, "") + ".%(ext)s";
-  await execFileAsync(
-    "python",
-    [
-      "-m", "yt_dlp",
-      "--no-playlist", "--no-warnings",
-      "--socket-timeout", "20", "--retries", "2",
-      "-f", "bestaudio/best",
-      "-x", "--audio-format", "mp3", "--audio-quality", "160K",
-      "-o", template,
-      url,
-    ],
-    { timeout: 300000, maxBuffer: 8 * 1024 * 1024 }
-  );
-  if (!fs.existsSync(file) || fs.statSync(file).size < 10000) {
-    throw new Error(`download produced no usable file: ${file}`);
+  let lastError = null;
+  for (const client of CLIENTS) {
+    try {
+      await execFileAsync(
+        "python",
+        [
+          "-m", "yt_dlp",
+          "--extractor-args", `youtube:player_client=${client}`,
+          "--no-playlist", "--no-warnings",
+          "--socket-timeout", "20", "--retries", "1",
+          "-f", "bestaudio/best",
+          "-x", "--audio-format", "mp3", "--audio-quality", "160K",
+          "-o", template,
+          url,
+        ],
+        { timeout: 300000, maxBuffer: 8 * 1024 * 1024 }
+      );
+      if (fs.existsSync(file) && fs.statSync(file).size >= 10000) return;
+      lastError = new Error("no usable output");
+    } catch (e) {
+      lastError = e;
+    }
   }
+  throw lastError || new Error("download failed");
 }
 
 /* ---------- read previous manifest (for dedupe + cleanup) ---------- */
