@@ -1,19 +1,8 @@
 {
-  "updatedAt": "2026-11-30T12:21:29.350Z",
+  "updatedAt": "2026-12-04T08:02:15.737Z",
   "source": "https://www.youtube.com/@deworld_ru/releases",
-  "releases": 8,
+  "releases": 7,
   "tracks": [
-    {
-      "id": "TA_An53doRk",
-      "file": "music/no lottery - DENDOR.mp3",
-      "title": "no lottery",
-      "artist": "DENDOR",
-      "release": "no lottery",
-      "version": "original",
-      "videoUrl": "https://www.youtube.com/watch?v=TA_An53doRk",
-      "coverUrl": "https://i.ytimg.com/vi/TA_An53doRk/hqdefault.jpg",
-      "addedAt": "2026-11-30T12:21:22.055Z"
-    },
     {
       "id": "644rftUaX7k",
       "file": "music/VERRUCKT - DENDOR.mp3",
@@ -103,6 +92,17 @@
       "addedAt": "2026-11-30T12:21:22.055Z"
     },
     {
+      "id": "TA_An53doRk",
+      "file": "music/no lottery - DENDOR.mp3",
+      "title": "no lottery",
+      "artist": "DENDOR",
+      "release": "no lottery",
+      "version": "original",
+      "videoUrl": "https://www.youtube.com/watch?v=TA_An53doRk",
+      "coverUrl": "https://i.ytimg.com/vi/TA_An53doRk/hqdefault.jpg",
+      "addedAt": "2026-11-30T12:21:22.055Z"
+    },
+    {
       "id": "cUhw2CMMbAE",
       "file": "music/Run Up - DENDOR.mp3",
       "title": "Run Up",
@@ -144,17 +144,6 @@
       "version": "original",
       "videoUrl": "https://www.youtube.com/watch?v=AuIakAwIKso",
       "coverUrl": "https://i.ytimg.com/vi/AuIakAwIKso/hqdefault.jpg",
-      "addedAt": "2026-11-30T12:21:22.055Z"
-    },
-    {
-      "id": "lbGau-r5H9g",
-      "file": "music/Fly like a plane - DENDOR.mp3",
-      "title": "Fly like a plane",
-      "artist": "DENDOR",
-      "release": "Fly like a plane",
-      "version": "original",
-      "videoUrl": "https://www.youtube.com/watch?v=lbGau-r5H9g",
-      "coverUrl": "https://i.ytimg.com/vi/lbGau-r5H9g/hqdefault.jpg",
       "addedAt": "2026-11-30T12:21:22.055Z"
     }
   ]
