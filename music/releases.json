@@ -1,8 +1,19 @@
 {
-  "updatedAt": "2026-12-04T08:02:15.737Z",
+  "updatedAt": "2026-12-05T20:28:14.852Z",
   "source": "https://www.youtube.com/@deworld_ru/releases",
-  "releases": 7,
+  "releases": 8,
   "tracks": [
+    {
+      "id": "2rGVRJfkH90",
+      "file": "music/Everywhere I Go - DENDOR.mp3",
+      "title": "Everywhere I Go",
+      "artist": "DENDOR",
+      "release": "Everywhere I Go",
+      "version": "original",
+      "videoUrl": "https://www.youtube.com/watch?v=2rGVRJfkH90",
+      "coverUrl": "https://i.ytimg.com/vi/2rGVRJfkH90/hqdefault.jpg",
+      "addedAt": "2026-12-05T20:28:08.086Z"
+    },
     {
       "id": "644rftUaX7k",
       "file": "music/VERRUCKT - DENDOR.mp3",
