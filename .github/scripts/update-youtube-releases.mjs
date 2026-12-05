@@ -100,12 +100,16 @@ const cookieFile = process.env.YOUTUBE_COOKIES_FILE &&
   fs.existsSync(process.env.YOUTUBE_COOKIES_FILE)
   ? process.env.YOUTUBE_COOKIES_FILE
   : null;
+// Локальный запуск: можно взять cookies прямо из браузера, без файла и секрета.
+const cookiesFromBrowser = !cookieFile && process.env.YOUTUBE_COOKIES_FROM_BROWSER
+  ? process.env.YOUTUBE_COOKIES_FROM_BROWSER
+  : null;
 
 async function download(videoId, file) {
   const url = `https://www.youtube.com/watch?v=${videoId}`;
   const template = file.replace(/\.mp3$/i, "") + ".%(ext)s";
   // С куки достаточно стандартного клиента; без них пробуем запасные.
-  const attempts = cookieFile ? [null] : [null, ...CLIENTS];
+  const attempts = cookieFile || cookiesFromBrowser ? [null] : [null, ...CLIENTS];
   let lastError = null;
   for (const client of attempts) {
     const args = [
@@ -117,6 +121,7 @@ async function download(videoId, file) {
       "-o", template,
     ];
     if (cookieFile) args.push("--cookies", cookieFile);
+    else if (cookiesFromBrowser) args.push("--cookies-from-browser", cookiesFromBrowser);
     else if (client) args.push("--extractor-args", `youtube:player_client=${client}`);
     args.push(url);
     try {
