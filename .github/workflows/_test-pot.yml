@@ -1,0 +1,38 @@
+name: Test PO token download
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install yt-dlp + PO token plugin
+        run: python -m pip install --quiet --upgrade yt-dlp bgutil-ytdlp-pot-provider
+
+      - name: Start PO token provider
+        run: |
+          docker run --name bgutil-provider -d --init \
+            -p 127.0.0.1:4416:4416 brainicism/bgutil-ytdlp-pot-provider
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:4416/ping >/dev/null; then
+              echo "POT provider is up"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "POT provider did not start"
+          docker logs bgutil-provider
+          exit 1
+
+      - name: Download a release without cookies
+        run: |
+          python -m yt_dlp -v --no-playlist --no-warnings \
+            --socket-timeout 20 --retries 1 \
+            -f bestaudio/best -x --audio-format mp3 --audio-quality 160K \
+            -o "/tmp/test.%(ext)s" \
+            "https://www.youtube.com/watch?v=2rGVRJfkH90"
