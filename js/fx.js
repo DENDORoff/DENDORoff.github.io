@@ -365,7 +365,8 @@
     }
     if (cursor) {
       const el = ev.target;
-      const hot = el && el.closest && el.closest("a, button, input, label, .pl-item, .fx-row");
+      const hot = el && el.closest &&
+        el.closest("a, button, input, label, [role='slider'], .pl-progress, .pl-item, .fx-row");
       cursor.classList.toggle("hot", !!hot);
     }
     const now = performance.now();

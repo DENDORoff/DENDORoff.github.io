@@ -1045,13 +1045,44 @@
     requestAnimationFrame(() => dispatchEvent(new Event("resize")));
   }
 
+  // Twitch GQL отдаёт шаблон вида live_user_name-{width}x{height}.jpg —
+  // подставляем реальные размеры, иначе браузер получает 404.
+  function twitchPreview(template, w, h) {
+    if (!template) return "";
+    return String(template)
+      .replace("{width}", String(w))
+      .replace("{height}", String(h));
+  }
+
+  // Пробуем источники по очереди: битая картинка не должна показывать alt.
+  function setThumb(img, sources) {
+    if (!img) return;
+    const list = sources.filter(Boolean);
+    let i = 0;
+    img.classList.remove("thumb-failed");
+    img.onload = () => img.classList.remove("thumb-failed");
+    img.onerror = () => {
+      i += 1;
+      if (i < list.length) {
+        img.src = list[i];
+      } else {
+        img.removeAttribute("src");
+        img.classList.add("thumb-failed");
+      }
+    };
+    if (list.length) img.src = list[0];
+  }
+
   async function twitch() {
     const { login, url, clientId } = CONFIG.twitch;
     const state = $("#tw-state");
     const thumb = $("#tw-thumb");
     const liveBadge = $("#tw-live");
+    const staticPreview = (w, h) =>
+      `https://static-cdn.jtvnw.net/previews-ttv/live_user_${login}-${w}x${h}.jpg`;
     hideLive();
-    thumb.src = `https://static-cdn.jtvnw.net/previews-ttv/live_user_${login}-440x248.jpg`;
+    thumb.referrerPolicy = "no-referrer";
+    setThumb(thumb, [staticPreview(640, 360), staticPreview(440, 248)]);
     $("#tw-media").href = url;
     $("#tw-title").textContent = "проверяем, в эфире ли канал…";
 
@@ -1073,7 +1104,12 @@
         const s = user.stream;
         liveBadge.hidden = false;
         state.innerHTML = `<span class="led led-live"></span>LIVE`;
-        thumb.src = s.previewImageURL;
+        setThumb(thumb, [
+          twitchPreview(s.previewImageURL, 640, 360),
+          staticPreview(640, 360),
+          staticPreview(440, 248),
+          user.profileImageURL,
+        ]);
         $("#tw-title").textContent = s.title || "—";
         ready($("#tw-title"));
         $("#tw-game").textContent = (s.game && s.game.displayName) || "—";
@@ -1082,7 +1118,7 @@
       } else {
         liveBadge.hidden = true;
         state.textContent = "offline";
-        thumb.src = user.profileImageURL;
+        setThumb(thumb, [user.profileImageURL, CONFIG.discord.icon, CONFIG.discord.iconFallback]);
         $("#tw-title").textContent = "сейчас не в эфире — но подписаться можно";
         ready($("#tw-title"));
         $("#tw-game").textContent = "";

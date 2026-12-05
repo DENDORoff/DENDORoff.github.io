@@ -2,7 +2,8 @@ name: YouTube releases
 
 on:
   schedule:
-    - cron: "17 */6 * * *"
+    # Раз в неделю, в пятницу (релизный день). 09:17 UTC = 14:17 по Казахстану.
+    - cron: "17 9 * * 5"
   workflow_dispatch:
 
 permissions:
