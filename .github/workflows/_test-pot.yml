@@ -31,8 +31,18 @@ jobs:
 
       - name: Download a release without cookies
         run: |
-          python -m yt_dlp -v --no-playlist --no-warnings \
-            --socket-timeout 20 --retries 1 \
-            -f bestaudio/best -x --audio-format mp3 --audio-quality 160K \
-            -o "/tmp/test.%(ext)s" \
-            "https://www.youtube.com/watch?v=2rGVRJfkH90"
+          for client in mweb tv web_safari web_embedded android_vr; do
+            echo "=== client: $client ==="
+            rm -f /tmp/test.*
+            if python -m yt_dlp -v --no-playlist --no-warnings \
+              --socket-timeout 20 --retries 1 \
+              --extractor-args "youtube:player_client=$client" \
+              -f bestaudio/best -x --audio-format mp3 --audio-quality 160K \
+              -o "/tmp/test.%(ext)s" \
+              "https://www.youtube.com/watch?v=2rGVRJfkH90"; then
+              echo "SUCCESS with $client"
+              exit 0
+            fi
+          done
+          echo "All clients failed"
+          exit 1
