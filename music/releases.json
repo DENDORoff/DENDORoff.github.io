@@ -1,19 +1,8 @@
 {
-  "updatedAt": "2026-12-05T20:28:14.852Z",
+  "updatedAt": "2026-12-12T02:31:09.564Z",
   "source": "https://www.youtube.com/@deworld_ru/releases",
-  "releases": 8,
+  "releases": 7,
   "tracks": [
-    {
-      "id": "2rGVRJfkH90",
-      "file": "music/Everywhere I Go - DENDOR.mp3",
-      "title": "Everywhere I Go",
-      "artist": "DENDOR",
-      "release": "Everywhere I Go",
-      "version": "original",
-      "videoUrl": "https://www.youtube.com/watch?v=2rGVRJfkH90",
-      "coverUrl": "https://i.ytimg.com/vi/2rGVRJfkH90/hqdefault.jpg",
-      "addedAt": "2026-12-05T20:28:08.086Z"
-    },
     {
       "id": "644rftUaX7k",
       "file": "music/VERRUCKT - DENDOR.mp3",
@@ -103,6 +92,17 @@
       "addedAt": "2026-11-30T12:21:22.055Z"
     },
     {
+      "id": "2rGVRJfkH90",
+      "file": "music/Everywhere I Go - DENDOR.mp3",
+      "title": "Everywhere I Go",
+      "artist": "DENDOR",
+      "release": "Everywhere I Go",
+      "version": "original",
+      "videoUrl": "https://www.youtube.com/watch?v=2rGVRJfkH90",
+      "coverUrl": "https://i.ytimg.com/vi/2rGVRJfkH90/hqdefault.jpg",
+      "addedAt": "2026-12-05T20:28:08.086Z"
+    },
+    {
       "id": "TA_An53doRk",
       "file": "music/no lottery - DENDOR.mp3",
       "title": "no lottery",
@@ -144,17 +144,6 @@
       "version": "original",
       "videoUrl": "https://www.youtube.com/watch?v=1fgbIMkzjEA",
       "coverUrl": "https://i.ytimg.com/vi/1fgbIMkzjEA/hqdefault.jpg",
-      "addedAt": "2026-11-30T12:21:22.055Z"
-    },
-    {
-      "id": "AuIakAwIKso",
-      "file": "music/End Up in the Past - DENDOR.mp3",
-      "title": "End Up in the Past",
-      "artist": "DENDOR",
-      "release": "End Up in the Past",
-      "version": "original",
-      "videoUrl": "https://www.youtube.com/watch?v=AuIakAwIKso",
-      "coverUrl": "https://i.ytimg.com/vi/AuIakAwIKso/hqdefault.jpg",
       "addedAt": "2026-11-30T12:21:22.055Z"
     }
   ]
