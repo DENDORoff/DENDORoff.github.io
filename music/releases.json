@@ -1,8 +1,19 @@
 {
-  "updatedAt": "2026-12-12T02:31:09.564Z",
+  "updatedAt": "2026-12-14T15:26:15.853Z",
   "source": "https://www.youtube.com/@deworld_ru/releases",
-  "releases": 7,
+  "releases": 8,
   "tracks": [
+    {
+      "id": "a5qseNMQHCk",
+      "file": "music/Wade Awake - DENDOR.mp3",
+      "title": "Wade Awake",
+      "artist": "DENDOR",
+      "release": "Wade Awake",
+      "version": "original",
+      "videoUrl": "https://www.youtube.com/watch?v=a5qseNMQHCk",
+      "coverUrl": "https://i.ytimg.com/vi/a5qseNMQHCk/hqdefault.jpg",
+      "addedAt": "2026-12-14T15:26:06.863Z"
+    },
     {
       "id": "644rftUaX7k",
       "file": "music/VERRUCKT - DENDOR.mp3",
