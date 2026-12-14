@@ -938,6 +938,28 @@
       return n % 1 === 0 ? String(n) : n.toFixed(1);
     };
 
+    // Даты «last played on Dec 11» приходят по-английски, без года.
+    const monthsEn = {
+      jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5,
+      jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11,
+    };
+    const monthsRu = ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
+    const now = new Date();
+    const whenLabel = (date) => {
+      if (!date) return "";
+      const year = date.getFullYear() === now.getFullYear()
+        ? ""
+        : ` ${String(date.getFullYear()).slice(2)}`;
+      return `${date.getDate()} ${monthsRu[date.getMonth()]}${year}`;
+    };
+
+    // Страница профиля (HTML) знает, во что играли последним; XML — только
+    // «самые играемые». Тянем обе параллельно, HTML — необязательный.
+    const recentPromise = getText("https://r.jina.ai/" + CONFIG.steam.url, {
+      headers: { "x-return-format": "html" },
+      timeout: 15000,
+    }).catch(() => "");
+
     try {
       let raw = await getText(
         "https://r.jina.ai/" + CONFIG.steam.url + "?xml=1",
@@ -978,14 +1000,58 @@
           `<span class="st-game"><span class="st-k">▸</span><span>${esc(current)}</span><b>сейчас</b></span>`
         );
       }
-      games.filter((g) => g.name !== current).slice(0, 4).forEach((g) => {
-        const icon = g.icon
-          ? `<img src="${esc(g.icon)}" alt="" loading="lazy">`
-          : `<span class="st-k">•</span>`;
-        rows.push(
-          `<span class="st-game">${icon}<span>${esc(g.name)}</span><b>${esc(hours(g.hours))} ч</b></span>`
+
+      // Последняя активность: игры со страницы профиля, свежие сверху.
+      let recent = [];
+      const html = await recentPromise;
+      if (html) {
+        const hdoc = new DOMParser().parseFromString(html, "text/html");
+        hdoc.querySelectorAll(".recent_game").forEach((node, order) => {
+          const nameEl = node.querySelector(".game_name a") || node.querySelector(".game_name");
+          const name = nameEl ? nameEl.textContent.trim() : "";
+          if (!name) return;
+          const details = node.querySelector(".game_info_details");
+          const text = details ? details.textContent.replace(/\s+/g, " ").trim() : "";
+          const cap = node.querySelector(".game_info_cap img");
+          const played = text.match(/last played on\s+([A-Za-z]{3,})\s+(\d{1,2})/i);
+          let playedAt = null;
+          if (played) {
+            const mo = monthsEn[played[1].slice(0, 3).toLowerCase()];
+            if (mo != null) {
+              playedAt = new Date(now.getFullYear(), mo, Number(played[2]));
+              // «Dec 11» в январе означает прошлый год.
+              if (playedAt.getTime() > now.getTime() + 86400000) playedAt.setFullYear(playedAt.getFullYear() - 1);
+            }
+          }
+          const hrs = (text.match(/([\d.,]+)\s*hrs? on record/i) || [])[1] || "";
+          recent.push({ name, icon: cap ? cap.getAttribute("src") : "", playedAt, hrs, order });
+        });
+        recent = recent.sort((a, b) =>
+          (b.playedAt ? b.playedAt.getTime() : 0) - (a.playedAt ? a.playedAt.getTime() : 0) ||
+          a.order - b.order
         );
-      });
+      }
+
+      if (recent.length) {
+        recent.filter((g) => g.name !== current).slice(0, 4).forEach((g) => {
+          const icon = g.icon
+            ? `<img class="st-cap" src="${esc(g.icon)}" alt="" loading="lazy">`
+            : `<span class="st-k">•</span>`;
+          const right = g.playedAt ? whenLabel(g.playedAt) : g.hrs ? `${hours(g.hrs)} ч` : "";
+          rows.push(
+            `<span class="st-game">${icon}<span>${esc(g.name)}</span><b>${esc(right)}</b></span>`
+          );
+        });
+      } else {
+        games.filter((g) => g.name !== current).slice(0, 4).forEach((g) => {
+          const icon = g.icon
+            ? `<img src="${esc(g.icon)}" alt="" loading="lazy">`
+            : `<span class="st-k">•</span>`;
+          rows.push(
+            `<span class="st-game">${icon}<span>${esc(g.name)}</span><b>${esc(hours(g.hours))} ч</b></span>`
+          );
+        });
+      }
 
       const since = shortDate(val("memberSince") || CONFIG.steam.memberSince);
       const place = shortLocation(val("location"));
